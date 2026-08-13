@@ -1,0 +1,6 @@
+{
+  "name": "CineFlow AI",
+  "description": "All-in-one AI Production Studio & Pre-Visualization Platform for film directors, video creators, and content producers.",
+  "requestFramePermissions": ["camera", "microphone", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

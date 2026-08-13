@@ -1,0 +1,45 @@
+{
+  "entities": {
+    "users": {
+      "title": "Users",
+      "description": "Registered content creators, YouTubers, and musicians",
+      "properties": {
+        "id": { "type": "string", "description": "User ID" },
+        "name": { "type": "string", "description": "Display name" },
+        "email": { "type": "string", "description": "User email address" },
+        "photoURL": { "type": "string", "description": "Profile picture URL" },
+        "createdAt": { "type": "string", "description": "ISO timestamp" }
+      },
+      "required": ["id", "email"]
+    },
+    "creations": {
+      "title": "Creations",
+      "description": "Generated images, videos, music clips, and visual effects assets",
+      "properties": {
+        "id": { "type": "string", "description": "Creation ID" },
+        "userId": { "type": "string", "description": "Owner user ID" },
+        "type": { "type": "string", "description": "image, video, music, or vfx" },
+        "title": { "type": "string", "description": "Title or concept name" },
+        "prompt": { "type": "string", "description": "Generation prompt" },
+        "mediaUrl": { "type": "string", "description": "Public or data URL of the asset" },
+        "aspectRatio": { "type": "string", "description": "Aspect ratio e.g. 16:9, 9:16" },
+        "resolution": { "type": "string", "description": "Resolution e.g. 1K, 2K, 4K" },
+        "createdAt": { "type": "string", "description": "ISO timestamp" }
+      },
+      "required": ["id", "userId", "type", "mediaUrl"]
+    },
+    "chatSessions": {
+      "title": "Chat Sessions",
+      "description": "Search-grounded trend & idea chats for creators",
+      "properties": {
+        "id": { "type": "string", "description": "Chat entry ID" },
+        "userId": { "type": "string", "description": "Owner user ID" },
+        "prompt": { "type": "string", "description": "Creator question or trend query" },
+        "reply": { "type": "string", "description": "AI response" },
+        "sources": { "type": "array", "description": "Grounding sources with URLs" },
+        "createdAt": { "type": "string", "description": "ISO timestamp" }
+      },
+      "required": ["id", "userId", "prompt", "reply"]
+    }
+  }
+}
