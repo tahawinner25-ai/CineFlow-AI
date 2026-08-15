@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Film, Image as ImageIcon, Volume2, Music, Video, Sparkles, Play, Pause, Loader2, Layers, Plus, CheckCircle2, RefreshCw, Download } from 'lucide-react';
+import { Film, Image as ImageIcon, Volume2, Music, Video, Sparkles, Play, Pause, Loader2, Layers, Plus, CheckCircle2, RefreshCw, Download, ShieldCheck, Brain, Wand2, Activity, Check, Cpu } from 'lucide-react';
 import { ProductionProject, Scene } from '../types';
 import { pcmToWavUrl, base64ToAudioUrl } from '../utils/audio';
 import { generateMotionVideoBlob } from '../utils/videoGenerator';
@@ -28,11 +28,99 @@ export const DirectorStudio: React.FC<DirectorStudioProps> = ({ project, onUpdat
   const [scriptPrompt, setScriptPrompt] = useState('');
 
   // Storyboard settings
-  const [imageAspect, setImageAspect] = useState<'16:9' | '1:1' | '9:16' | '4:3'>(activeScene?.aspectRatio || '16:9');
+  const [imageAspect, setImageAspect] = useState<'16:9' | '1:1' | '9:16' | '4:3' | '21:9'>((activeScene?.aspectRatio as any) || '16:9');
   const [imageRes, setImageRes] = useState<'1K' | '2K' | '4K'>(activeScene?.resolution || '2K');
 
   // Music prompt
   const [musicPrompt, setMusicPrompt] = useState('Epic cinematic superhero trailer music with dark orchestral brass and heavy synth bass');
+
+  // Dialogue Analysis & Refinement state (supports IBM Watsonx AI and Google Gemini AI)
+  const [refineProvider, setRefineProvider] = useState<'watsonx' | 'gemini'>('watsonx');
+  const [isAnalyzingSentiment, setIsAnalyzingSentiment] = useState(false);
+  const [isRefiningDialogue, setIsRefiningDialogue] = useState(false);
+  const [targetTone, setTargetTone] = useState('High Dramatic Tension');
+  const [refinedDialoguePreview, setRefinedDialoguePreview] = useState<{ character: string; line: string; voice?: string }[] | null>(null);
+
+  // IBM Watsonx AI Sentiment Analysis Call
+  const handleAnalyzeSentiment = async (sceneId: string) => {
+    const scene = project.scenes.find((s) => s.id === sceneId);
+    if (!scene) return;
+
+    setIsAnalyzingSentiment(true);
+    onLog('IBM Watsonx AI (Granite 13B)', 'tool_call', `Executing sentiment analysis on Scene ${scene.sceneNumber} dialogue`);
+
+    try {
+      const res = await fetch('/api/watsonx/analyze-dialogue', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          dialogue: scene.dialogue,
+          sceneDescription: scene.description,
+        }),
+      });
+
+      const data = await res.json();
+      if (data.success && data.data) {
+        const updatedScenes = project.scenes.map((s) =>
+          s.id === sceneId ? { ...s, watsonxAnalysis: data.data } : s
+        );
+        onUpdateProject({ ...project, scenes: updatedScenes });
+        onLog('IBM Watsonx AI (Granite 13B)', 'success', `Watsonx Sentiment Score: ${(data.data.overallScore * 100).toFixed(0)}% (${data.data.overallSentiment})`, data.data);
+      } else {
+        throw new Error(data.error || 'Sentiment analysis failed');
+      }
+    } catch (err: any) {
+      onLog('IBM Watsonx AI', 'error', `Watsonx Sentiment Error: ${err.message}`);
+    } finally {
+      setIsAnalyzingSentiment(false);
+    }
+  };
+
+  // Dialogue Refinement Call (Toggleable between IBM Watsonx AI & Google Gemini AI)
+  const handleRefineDialogue = async (sceneId: string) => {
+    const scene = project.scenes.find((s) => s.id === sceneId);
+    if (!scene) return;
+
+    setIsRefiningDialogue(true);
+    const modelName = refineProvider === 'gemini' ? 'Google Gemini 3.6 Flash' : 'IBM Watsonx AI (Granite Chat v2)';
+    onLog(modelName, 'tool_call', `Refining Scene ${scene.sceneNumber} dialogue for tone "${targetTone}" using ${refineProvider === 'gemini' ? 'Gemini 3.6 Flash' : 'Watsonx AI'}`);
+
+    try {
+      const endpoint = refineProvider === 'gemini' ? '/api/gemini/refine-dialogue' : '/api/watsonx/refine-dialogue';
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          dialogue: scene.dialogue,
+          targetTone,
+          sceneContext: scene.description,
+          provider: refineProvider,
+        }),
+      });
+
+      const data = await res.json();
+      if (data.success && data.data?.refinedDialogue) {
+        setRefinedDialoguePreview(data.data.refinedDialogue);
+        onLog(modelName, 'mcp_response', `Dialogue refined using ${modelName} for ${targetTone}! Preview ready.`, data.data);
+      } else {
+        throw new Error(data.error || 'Dialogue refinement failed');
+      }
+    } catch (err: any) {
+      onLog(refineProvider === 'gemini' ? 'Google Gemini AI' : 'IBM Watsonx AI', 'error', `Refinement Error: ${err.message}`);
+    } finally {
+      setIsRefiningDialogue(false);
+    }
+  };
+
+  const handleApplyRefinedDialogue = (sceneId: string) => {
+    if (!refinedDialoguePreview) return;
+    const updatedScenes = project.scenes.map((s) =>
+      s.id === sceneId ? { ...s, dialogue: refinedDialoguePreview } : s
+    );
+    onUpdateProject({ ...project, scenes: updatedScenes });
+    setRefinedDialoguePreview(null);
+    onLog('Director Agent', 'info', `Applied IBM Watsonx AI refined dialogue to Scene.`);
+  };
 
   // Handle Orchestrate / Re-generate Script
   const handleOrchestrateScript = async () => {
@@ -625,6 +713,159 @@ export const DirectorStudio: React.FC<DirectorStudioProps> = ({ project, onUpdat
                     </div>
                   </div>
                 )}
+              </div>
+
+              {/* IBM Watsonx AI Secondary Intelligence Provider: Sentiment Analysis & Dialogue Refinement */}
+              <div className="space-y-4 pt-4 border-t border-blue-500/30 bg-blue-950/20 p-4 rounded-xl border">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-bold text-blue-300">
+                    <ShieldCheck className="w-4 h-4 text-blue-400" />
+                    <span>IBM WATSONX AI SECONDARY INTELLIGENCE (SENTIMENT & DIALOGUE REFINEMENT)</span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      id={`watsonx-sentiment-btn-${activeScene.sceneNumber}`}
+                      onClick={() => handleAnalyzeSentiment(activeScene.id)}
+                      disabled={isAnalyzingSentiment}
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600/30 hover:bg-blue-600/50 text-blue-200 border border-blue-400/30 text-xs font-semibold transition disabled:opacity-50"
+                    >
+                      {isAnalyzingSentiment ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Activity className="w-3.5 h-3.5" />
+                      )}
+                      <span>Run Watsonx Sentiment</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Sentiment Results if analyzed */}
+                {activeScene.watsonxAnalysis ? (
+                  <div className="bg-zinc-950/90 border border-blue-500/30 rounded-xl p-3.5 space-y-3">
+                    <div className="flex items-center justify-between text-xs">
+                      <div className="flex items-center gap-2">
+                        <span className="text-zinc-400 font-mono">Watsonx Emotion:</span>
+                        <span className="font-bold text-blue-400 font-mono">{activeScene.watsonxAnalysis.overallSentiment}</span>
+                      </div>
+                      <div className="text-[10px] text-zinc-500 font-mono">
+                        Model: {activeScene.watsonxAnalysis.modelUsed || 'ibm/granite-13b-instruct-v2'}
+                      </div>
+                    </div>
+
+                    <div className="w-full bg-zinc-900 rounded-full h-2 overflow-hidden">
+                      <div
+                        className="bg-gradient-to-r from-blue-500 to-cyan-400 h-full rounded-full transition-all duration-500"
+                        style={{ width: `${Math.min(100, (activeScene.watsonxAnalysis.intensityPct || (activeScene.watsonxAnalysis.overallScore * 100)))}%` }}
+                      />
+                    </div>
+
+                    <div className="text-[11px] text-zinc-300 italic bg-blue-500/10 p-2 rounded-lg border border-blue-500/20 font-mono">
+                      <span className="font-bold text-blue-400 uppercase">Directorial Recommendation:</span> {activeScene.watsonxAnalysis.directorialRecommendation}
+                    </div>
+
+                    <div className="space-y-1.5 pt-1">
+                      {activeScene.watsonxAnalysis.lineAnalysis?.map((lineAn, lIdx) => (
+                        <div key={lIdx} className="text-[11px] flex items-center justify-between bg-zinc-900/80 p-2 rounded border border-zinc-800 font-mono">
+                          <span className="text-zinc-300"><strong className="text-blue-400">{lineAn.character}:</strong> "{lineAn.line.slice(0, 45)}..."</span>
+                          <span className="text-cyan-400 text-[10px]">{lineAn.emotion} ({lineAn.deliveryNote})</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-[11px] text-zinc-400 font-mono italic bg-zinc-950/60 p-2.5 rounded-lg border border-zinc-800">
+                    Click "Run Watsonx Sentiment" to analyze tone, emotional intensity, and character delivery notes powered by IBM Watsonx AI API.
+                  </div>
+                )}
+
+                {/* Character Dialogue Refinement Controls with Model Provider Dropdown */}
+                <div className="pt-2 border-t border-blue-500/20 space-y-3">
+                  <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2.5 text-xs text-zinc-300 font-mono w-full md:w-auto">
+                      {/* Model Selector Dropdown */}
+                      <div className="flex items-center gap-1.5 bg-zinc-950 px-2.5 py-1.5 rounded-lg border border-zinc-800">
+                        <Cpu className={`w-3.5 h-3.5 ${refineProvider === 'gemini' ? 'text-purple-400' : 'text-blue-400'}`} />
+                        <span className="text-[11px] text-zinc-400">AI Model:</span>
+                        <select
+                          id={`refine-model-select-${activeScene.sceneNumber}`}
+                          value={refineProvider}
+                          onChange={(e) => setRefineProvider(e.target.value as 'watsonx' | 'gemini')}
+                          className={`bg-transparent text-xs font-semibold outline-none cursor-pointer font-mono ${
+                            refineProvider === 'gemini' ? 'text-purple-300' : 'text-blue-300'
+                          }`}
+                        >
+                          <option value="watsonx" className="bg-zinc-900 text-blue-300">IBM Watsonx AI (Granite Chat v2)</option>
+                          <option value="gemini" className="bg-zinc-900 text-purple-300">Google Gemini AI (Gemini 3.6 Flash)</option>
+                        </select>
+                      </div>
+
+                      {/* Tone Selector Dropdown */}
+                      <div className="flex items-center gap-1.5 bg-zinc-950 px-2.5 py-1.5 rounded-lg border border-zinc-800">
+                        <Wand2 className="w-3.5 h-3.5 text-blue-400" />
+                        <span className="text-[11px] text-zinc-400">Tone:</span>
+                        <select
+                          id={`refine-tone-select-${activeScene.sceneNumber}`}
+                          value={targetTone}
+                          onChange={(e) => setTargetTone(e.target.value)}
+                          className="bg-transparent text-blue-300 text-xs font-semibold outline-none cursor-pointer font-mono"
+                        >
+                          <option value="High Dramatic Tension" className="bg-zinc-900 text-zinc-200">High Dramatic Tension</option>
+                          <option value="Cyberpunk Dark Noir" className="bg-zinc-900 text-zinc-200">Cyberpunk Dark Noir</option>
+                          <option value="Heroic Determination" className="bg-zinc-900 text-zinc-200">Heroic Determination</option>
+                          <option value="Fast-Paced Action" className="bg-zinc-900 text-zinc-200">Fast-Paced Action</option>
+                          <option value="Sarcastic Tech Wit" className="bg-zinc-900 text-zinc-200">Sarcastic Tech Wit</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <button
+                      id={`refine-dialogue-btn-${activeScene.sceneNumber}`}
+                      onClick={() => handleRefineDialogue(activeScene.id)}
+                      disabled={isRefiningDialogue}
+                      className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition disabled:opacity-50 shrink-0 border ${
+                        refineProvider === 'gemini'
+                          ? 'bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border-purple-400/30'
+                          : 'bg-blue-500/20 hover:bg-blue-500/30 text-blue-300 border-blue-400/30'
+                      }`}
+                    >
+                      {isRefiningDialogue ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Brain className="w-3.5 h-3.5" />
+                      )}
+                      <span>Refine with {refineProvider === 'gemini' ? 'Gemini AI' : 'Watsonx AI'}</span>
+                    </button>
+                  </div>
+
+                  {/* Refined Dialogue Preview Box */}
+                  {refinedDialoguePreview && (
+                    <div className={`bg-zinc-950 border rounded-xl p-3 space-y-2 font-mono text-xs ${
+                      refineProvider === 'gemini' ? 'border-purple-500/40' : 'border-cyan-500/40'
+                    }`}>
+                      <div className="flex items-center justify-between font-bold border-b border-zinc-800 pb-1.5">
+                        <span className={refineProvider === 'gemini' ? 'text-purple-400' : 'text-cyan-400'}>
+                          {refineProvider === 'gemini' ? 'Gemini 3.6 Flash' : 'IBM Watsonx AI'} Refined Dialogue Preview ({targetTone}):
+                        </span>
+                        <button
+                          onClick={() => handleApplyRefinedDialogue(activeScene.id)}
+                          className={`flex items-center gap-1 px-2.5 py-1 rounded text-black font-bold text-[11px] transition ${
+                            refineProvider === 'gemini' ? 'bg-purple-400 hover:bg-purple-300' : 'bg-cyan-500 hover:bg-cyan-400'
+                          }`}
+                        >
+                          <Check className="w-3 h-3" />
+                          <span>Apply to Scene</span>
+                        </button>
+                      </div>
+
+                      {refinedDialoguePreview.map((rd, rIdx) => (
+                        <div key={rIdx} className="bg-zinc-900/90 p-2 rounded border border-zinc-800 text-zinc-200">
+                          <span className="font-bold text-amber-400">{rd.character}:</span> "{rd.line}"
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
 
               {/* Soundtrack Score Composer (Lyria) */}

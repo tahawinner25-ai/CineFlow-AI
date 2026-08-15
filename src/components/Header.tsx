@@ -40,11 +40,7 @@ interface HeaderProps {
 }
 
 export const partnerBadges: Record<PartnerTrack, { name: string; color: string; icon: React.ComponentType<{ className?: string }> }> = {
-  ibm: { name: 'IBM WatsonX', color: 'border-blue-500/50 text-blue-400 bg-blue-500/10', icon: ShieldCheck },
-  grafana: { name: 'Grafana Telemetry', color: 'border-amber-500/50 text-amber-400 bg-amber-500/10', icon: Activity },
-  parallel: { name: 'Parallel Intel', color: 'border-purple-500/50 text-purple-400 bg-purple-500/10', icon: Search },
-  clickhouse: { name: 'ClickHouse Realtime', color: 'border-yellow-500/50 text-yellow-400 bg-yellow-500/10', icon: Database },
-  replit: { name: 'Replit Sandbox', color: 'border-cyan-500/50 text-cyan-400 bg-cyan-500/10', icon: Cpu },
+  ibm: { name: 'IBM WatsonX AI & Governance', color: 'border-blue-500/50 text-blue-400 bg-blue-500/10', icon: ShieldCheck },
 };
 
 export const Header: React.FC<HeaderProps> = ({

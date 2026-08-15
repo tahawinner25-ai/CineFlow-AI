@@ -7,6 +7,7 @@ import { ImageStudio } from './components/ImageStudio';
 import { MusicStudio } from './components/MusicStudio';
 import { VideoStudio } from './components/VideoStudio';
 import { IdeaChatbot } from './components/IdeaChatbot';
+import { LiveVoiceStudio } from './components/LiveVoiceStudio';
 import { LocationScoutingStudio } from './components/LocationScoutingStudio';
 import { WorkspaceAssetsStudio } from './components/WorkspaceAssetsStudio';
 import { ProducerControlRoom } from './components/ProducerControlRoom';
@@ -147,6 +148,10 @@ export default function App() {
         <main className="flex-1 pb-24">
           {activeRole === 'idea_chatbot' && (
             <IdeaChatbot user={user} onLog={handleLog} />
+          )}
+
+          {activeRole === 'live_voice' && (
+            <LiveVoiceStudio user={user} onLog={handleLog} />
           )}
 
           {activeRole === 'director' && (

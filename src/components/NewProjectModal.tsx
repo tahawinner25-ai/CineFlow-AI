@@ -17,7 +17,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
   const [genre, setGenre] = useState('Sci-Fi Thriller');
   const [logline, setLogline] = useState('');
   const [targetAudience, setTargetAudience] = useState('Global Cinema Audience (18-35)');
-  const [partnerTrack, setPartnerTrack] = useState<PartnerTrack>('grafana');
+  const [partnerTrack, setPartnerTrack] = useState<PartnerTrack>('ibm');
 
   if (!isOpen) return null;
 
@@ -32,7 +32,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
       logline: logline || 'An autonomous Gemini multi-agent production.',
       targetAudience,
       estimatedBudget: '$35,000,000',
-      partnerTrack,
+      partnerTrack: 'ibm',
       status: 'concept',
       directorNotes: 'Initial production blueprint generated.',
       scenes: [
@@ -43,7 +43,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
           timeOfDay: 'Dusk',
           description: 'Initial scene establishing shots.',
           dialogue: [
-            { character: 'Director Agent', line: 'Initiate scene setup and verify Partner MCP connection.', voice: 'Zephyr' },
+            { character: 'Director Agent', line: 'Initiate scene setup and verify IBM WatsonX AI connection.', voice: 'Zephyr' },
           ],
           visualPrompt: 'Cinematic wide shot of a futuristic studio lot under dramatic twilight sky.',
           aspectRatio: '16:9',
@@ -57,37 +57,6 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
         dataPrivacyVerified: true,
         redactedPiiCount: 4,
         governanceLogs: ['[WatsonX] Initial IAM security check passed.'],
-      },
-      grafanaTelemetry: {
-        averageLatencyMs: 120,
-        p99LatencyMs: 240,
-        activeAgentNodes: 6,
-        tokensPerSecond: 3000,
-        errorRate: 0.01,
-        flameGraphNodes: [
-          { name: 'Gemini 3.6 Flash Orchestrator', durationMs: 40, status: 'ok' },
-        ],
-      },
-      parallelIntel: {
-        trendScore: 90,
-        audienceSentiment: 'Positive excitement for agentic cinema',
-        competitorFilms: [{ title: 'The Matrix', gross: '$467M', similarity: 0.85 }],
-        marketKeywords: ['AI Studio', 'Gemini Enterprise'],
-        recommendedScriptTweaks: ['Focus on partner track highlights'],
-      },
-      clickhouseMetrics: {
-        projectedRevenue: 55000000,
-        viewerRetentionRate: 89.5,
-        streamingPps: 10500,
-        telemetryRowsProcessed: 3200000,
-        hourlyEngagement: [{ hour: '00:00', viewers: 10000, dropoff: 1.5 }],
-      },
-      replitSandbox: {
-        scriptName: 'post_render_pipeline.py',
-        language: 'python',
-        executionTimeMs: 510,
-        exitCode: 0,
-        outputLog: ['[Replit Sandbox] Container ready.'],
       },
     };
 
@@ -138,11 +107,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
                 onChange={(e) => setPartnerTrack(e.target.value as PartnerTrack)}
                 className="w-full bg-black border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none font-mono"
               >
-                <option value="ibm">IBM WatsonX Governance</option>
-                <option value="grafana">Grafana Telemetry</option>
-                <option value="parallel">Parallel Market Intel</option>
-                <option value="clickhouse">ClickHouse Realtime SQL</option>
-                <option value="replit">Replit Sandbox</option>
+                <option value="ibm">IBM WatsonX AI & Governance</option>
               </select>
             </div>
           </div>

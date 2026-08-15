@@ -1,5 +1,5 @@
 import React from 'react';
-import { Film, Cpu, ShieldCheck, Trophy, Image, Music, Video, Search, MapPin, HardDrive, MessageSquare, Palette } from 'lucide-react';
+import { Film, Cpu, ShieldCheck, Trophy, Image, Music, Video, Search, MapPin, HardDrive, MessageSquare, Palette, Mic } from 'lucide-react';
 import { AgentRole } from '../types';
 
 interface RoleSelectorProps {
@@ -11,9 +11,15 @@ export const RoleSelector: React.FC<RoleSelectorProps> = ({ activeRole, onSelect
   const roles: { id: AgentRole; label: string; sublabel: string; icon: React.ComponentType<{ className?: string }> }[] = [
     {
       id: 'idea_chatbot',
-      label: 'Script & Ideas',
-      sublabel: 'Grounded Search Copilot',
+      label: 'Universal AI Chat',
+      sublabel: 'Any Question • Live Search',
       icon: MessageSquare,
+    },
+    {
+      id: 'live_voice',
+      label: 'Live Voice Studio',
+      sublabel: 'Gemini 3.1 Flash Live (Live API)',
+      icon: Mic,
     },
     {
       id: 'director',

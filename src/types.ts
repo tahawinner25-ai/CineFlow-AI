@@ -1,5 +1,6 @@
 export type AgentRole =
   | 'idea_chatbot'
+  | 'live_voice'
   | 'director'
   | 'video_lab'
   | 'location_scouting'
@@ -10,7 +11,7 @@ export type AgentRole =
   | 'studio_head'
   | 'hackathon_hub';
 
-export type PartnerTrack = 'ibm' | 'grafana' | 'parallel' | 'clickhouse' | 'replit';
+export type PartnerTrack = 'ibm';
 
 export interface LocationPin {
   id: string;
@@ -45,6 +46,21 @@ export interface ShotMetadata {
   cameraMotion?: 'Static' | 'Pan Left-Right' | 'Crane Zoom' | 'Handheld Tracking' | 'Drone Flythrough';
 }
 
+export interface IBMDialogueAnalysis {
+  overallSentiment: string;
+  overallScore: number;
+  intensityPct: number;
+  modelUsed: string;
+  lineAnalysis: {
+    character: string;
+    line: string;
+    emotion: string;
+    score: number;
+    deliveryNote: string;
+  }[];
+  directorialRecommendation: string;
+}
+
 export interface Scene {
   id: string;
   sceneNumber: number;
@@ -62,6 +78,7 @@ export interface Scene {
   generatedMusicUrl?: string; // Lyria track
   generatedVideoOp?: string;  // Veo operation name
   generatedVideoUrl?: string;
+  watsonxAnalysis?: IBMDialogueAnalysis;
   status: 'draft' | 'rendered' | 'generating';
 }
 
@@ -83,39 +100,6 @@ export interface IBMAuditReport {
   governanceLogs: string[];
 }
 
-export interface GrafanaTelemetry {
-  averageLatencyMs: number;
-  p99LatencyMs: number;
-  activeAgentNodes: number;
-  tokensPerSecond: number;
-  errorRate: number;
-  flameGraphNodes: { name: string; durationMs: number; status: 'ok' | 'warn' }[];
-}
-
-export interface ParallelIntel {
-  trendScore: number;
-  audienceSentiment: string;
-  competitorFilms: { title: string; gross: string; similarity: number }[];
-  marketKeywords: string[];
-  recommendedScriptTweaks: string[];
-}
-
-export interface ClickHouseMetrics {
-  projectedRevenue: number;
-  viewerRetentionRate: number;
-  streamingPps: number; // events per second
-  telemetryRowsProcessed: number;
-  hourlyEngagement: { hour: string; viewers: number; dropoff: number }[];
-}
-
-export interface ReplitSandboxRun {
-  scriptName: string;
-  language: 'python' | 'node';
-  executionTimeMs: number;
-  exitCode: number;
-  outputLog: string[];
-}
-
 export interface ProductionProject {
   id: string;
   title: string;
@@ -132,10 +116,6 @@ export interface ProductionProject {
   googleDriveFolderUrl?: string;
   lastSyncedToCloud?: string;
   ibmAudit: IBMAuditReport;
-  grafanaTelemetry: GrafanaTelemetry;
-  parallelIntel: ParallelIntel;
-  clickhouseMetrics: ClickHouseMetrics;
-  replitSandbox: ReplitSandboxRun;
   devpostDossier?: {
     projectTitle: string;
     partnerTrack: PartnerTrack;

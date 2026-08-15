@@ -211,7 +211,8 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({ user, onLog }) => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          mediaBase64: startingImage || 'https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+          mediaBase64: startingImage || null,
+          mediaUrl: videoUrl || 'https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
           prompt: `Analyze this video scene (${prompt}). Provide:
 1. Key Scene Summary & Visual Highlights
 2. Camera Motion & Lighting Assessment

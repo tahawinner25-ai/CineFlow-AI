@@ -86,12 +86,12 @@ export const StudioHeadGovernance: React.FC<StudioHeadGovernanceProps> = ({
         {/* Box Office Pool Highlight Bar */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-3 border-t border-white/10">
           <div>
-            <div className="text-2xl font-mono font-bold text-white">$75,000</div>
-            <div className="text-[10px] text-white/40 uppercase tracking-widest font-mono">Total Box Office Prize Pool</div>
+            <div className="text-2xl font-mono font-bold text-white">$15,000</div>
+            <div className="text-[10px] text-white/40 uppercase tracking-widest font-mono">IBM WatsonX Prize Pool</div>
           </div>
           <div>
-            <div className="text-2xl font-mono font-bold text-yellow-400">5</div>
-            <div className="text-[10px] text-white/40 uppercase tracking-widest font-mono">Studio Partner Tracks</div>
+            <div className="text-2xl font-mono font-bold text-blue-400">Granite 13B</div>
+            <div className="text-[10px] text-white/40 uppercase tracking-widest font-mono">WatsonX AI Sentiment Model</div>
           </div>
           <div>
             <div className="text-2xl font-mono font-bold text-emerald-400">100%</div>
@@ -107,7 +107,7 @@ export const StudioHeadGovernance: React.FC<StudioHeadGovernanceProps> = ({
           <div className="bg-emerald-500/10 border border-emerald-500/30 p-3.5 rounded-xl text-xs text-emerald-300 flex items-center gap-2 font-mono">
             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
             <span>
-              This production has been officially GREENLIT by the Studio Head Agent with verified Partner MCP Compliance across Google Cloud.
+              This production has been officially GREENLIT by the Studio Head Agent with verified IBM Watsonx AI & Governance Compliance.
             </span>
           </div>
         )}
@@ -137,45 +137,45 @@ export const StudioHeadGovernance: React.FC<StudioHeadGovernanceProps> = ({
           </div>
         </div>
 
-        {/* Grafana System SLA */}
+        {/* IBM Watsonx AI Secondary Intelligence Provider */}
         <div className="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-5 space-y-3 shadow-lg">
           <div className="flex items-center justify-between text-xs font-mono text-zinc-400">
-            <span>GRAFANA AGENT SLA</span>
-            <span className="text-amber-400 font-bold">{project.grafanaTelemetry.averageLatencyMs}ms Avg</span>
+            <span>IBM WATSONX AI PROVIDER</span>
+            <span className="text-blue-400 font-bold">Active</span>
           </div>
 
           <div className="space-y-2">
-            <div className="text-2xl font-bold text-white font-mono">99.9% UPTIME</div>
+            <div className="text-2xl font-bold text-white font-mono">SENTIMENT ENGINE</div>
             <p className="text-xs text-zinc-400">
-              {project.grafanaTelemetry.tokensPerSecond} tokens/sec processed with zero fatal trace crashes.
+              Real-time emotion & dialogue refinement in DirectorStudio powered by Granite Instruct models.
             </p>
           </div>
 
           <div className="pt-2 border-t border-zinc-800/80 text-[11px] text-zinc-500 flex items-center justify-between font-mono">
-            <span>P99: {project.grafanaTelemetry.p99LatencyMs}ms</span>
-            <span className="text-emerald-400">Stable</span>
+            <span>Partner Track: IBM Watsonx</span>
+            <span className="text-emerald-400">Connected</span>
           </div>
         </div>
 
-        {/* ClickHouse Financial Box Office Forecast */}
+        {/* Budget & Target Audience Governance */}
         <div className="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-5 space-y-3 shadow-lg">
           <div className="flex items-center justify-between text-xs font-mono text-zinc-400">
-            <span>CLICKHOUSE BOX OFFICE</span>
-            <span className="text-emerald-400 font-bold">Positive ROI</span>
+            <span>ESTIMATED BUDGET</span>
+            <span className="text-emerald-400 font-bold">Approved</span>
           </div>
 
           <div className="space-y-2">
             <div className="text-2xl font-bold text-emerald-400 font-mono">
-              ${(project.clickhouseMetrics.projectedRevenue / 1000000).toFixed(1)}M GROSS
+              {project.estimatedBudget}
             </div>
             <p className="text-xs text-zinc-400">
-              Target Budget: {project.estimatedBudget}. Retention rate {project.clickhouseMetrics.viewerRetentionRate}%.
+              Audience: {project.targetAudience}
             </p>
           </div>
 
           <div className="pt-2 border-t border-zinc-800/80 text-[11px] text-zinc-500 flex items-center justify-between font-mono">
-            <span>Audience: {project.targetAudience.slice(0, 20)}...</span>
-            <span className="text-emerald-400">Greenlight Ready</span>
+            <span>Greenlight Approval: Ready</span>
+            <span className="text-emerald-400">Verified</span>
           </div>
         </div>
       </div>
@@ -194,17 +194,17 @@ export const StudioHeadGovernance: React.FC<StudioHeadGovernanceProps> = ({
               <span>Director Agent Role Authorization</span>
             </div>
             <p className="text-zinc-400 text-[11px]">
-              Authorized for Gemini 3.6 Flash & Gemini 3.1 Pro script orchestration. Restricted from sensitive financial ledger modifications.
+              Authorized for Gemini script orchestration and IBM Watsonx AI dialogue sentiment analysis.
             </p>
           </div>
 
           <div className="bg-zinc-950 p-4 rounded-xl border border-zinc-800 space-y-2">
             <div className="font-bold text-white flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              <span>Technical Producer MCP Transport</span>
+              <span>IBM Watsonx MCP Transport</span>
             </div>
             <p className="text-zinc-400 text-[11px]">
-              Encrypted gRPC / REST transport active for IBM, Grafana, Parallel, ClickHouse, and Replit partner endpoints.
+              Encrypted REST transport active for IBM WatsonX AI and IAM governance endpoints.
             </p>
           </div>
         </div>
